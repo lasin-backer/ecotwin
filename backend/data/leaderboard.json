@@ -1,0 +1,12 @@
+[
+  {
+    "id": "user-2",
+    "name": "Demo Teacher",
+    "xp": 120
+  },
+  {
+    "id": "user-1",
+    "name": "Demo Student",
+    "xp": 50
+  }
+]

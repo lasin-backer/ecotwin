@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user-1",
+    "name": "Demo Student",
+    "role": "Student",
+    "xp": 50,
+    "avatar": "sapling"
+  },
+  {
+    "id": "user-2",
+    "name": "Demo Teacher",
+    "role": "Teacher",
+    "xp": 120,
+    "avatar": "river-dolphin"
+  },
+  {
+    "name": "lasin",
+    "xp": 15
+  }
+]

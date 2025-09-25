@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "question": "Which item is NOT recyclable?",
+    "options": ["Plastic Bottle", "Aluminium Can", "Glass Jar", "Used Tissue"],
+    "answer": 3
+  },
+  {
+    "id": 2,
+    "question": "What action reduces carbon footprint?",
+    "options": ["Planting trees", "Burning trash", "Using plastic bags", "Leaving lights on"],
+    "answer": 0
+  }
+]
