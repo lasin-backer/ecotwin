@@ -3,12 +3,11 @@ import React, { useState } from "react";
 
 export default function ProfileSetup({ onProfileComplete }) {
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [role, setRole] = useState("Student");
   const [avatar, setAvatar] = useState("🌱");
-  const [email, setEmail] = useState("");
 
-  // Predefined eco avatars
-  const avatars = ["🌱", "🐬", "🦋", "🌳", "🐢", "🌞", "🍀"];
+  const avatars = ["🌱", "🐬", "🦋", "🌳", "🐢"];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -16,13 +15,13 @@ export default function ProfileSetup({ onProfileComplete }) {
 
     const profile = {
       name,
+      email,
       role,
       avatar,
-      email,
-      xp: 0, // start XP at 0
+      xp: 0 // initial XP
     };
 
-    // Pass profile data to parent component
+    localStorage.setItem("ecoUser", JSON.stringify(profile));
     onProfileComplete(profile);
   };
 
@@ -31,27 +30,23 @@ export default function ProfileSetup({ onProfileComplete }) {
       <div className="bg-white p-6 rounded shadow-md w-80">
         <h1 className="text-2xl font-bold mb-4 text-center">Profile Setup 🌿</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          {/* Name input */}
           <input
             type="text"
-            placeholder="Your Name"
+            placeholder="Enter your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="border p-2 rounded"
             required
           />
-
-          {/* Email / School ID */}
           <input
-            type="text"
-            placeholder="Email or School ID (optional)"
+            type="email"
+            placeholder="Enter email or school ID (optional)"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="border p-2 rounded"
           />
 
-          {/* Role selection */}
-          <label className="font-semibold">Select Role:</label>
+          <label className="font-semibold">Role:</label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
@@ -62,28 +57,26 @@ export default function ProfileSetup({ onProfileComplete }) {
             <option>Parent</option>
           </select>
 
-          {/* Avatar selection */}
-          <label className="font-semibold">Choose Eco Avatar:</label>
-          <div className="flex gap-2 flex-wrap">
-            {avatars.map((a) => (
-              <button
-                key={a}
-                type="button"
-                onClick={() => setAvatar(a)}
-                className={`p-2 border rounded ${
-                  avatar === a ? "border-green-500" : ""
+          <label className="font-semibold">Choose Avatar:</label>
+          <div className="flex gap-2">
+            {avatars.map((av, idx) => (
+              <span
+                key={idx}
+                className={`p-2 text-2xl cursor-pointer border rounded ${
+                  avatar === av ? "border-green-500 bg-green-100" : ""
                 }`}
+                onClick={() => setAvatar(av)}
               >
-                {a}
-              </button>
+                {av}
+              </span>
             ))}
           </div>
 
           <button
             type="submit"
-            className="mt-4 px-4 py-2 bg-green-500 text-white rounded font-semibold"
+            className="bg-green-500 text-white p-2 rounded mt-2 hover:bg-green-600"
           >
-            Complete Setup
+            Start Eco Journey
           </button>
         </form>
       </div>

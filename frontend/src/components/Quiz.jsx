@@ -2,86 +2,95 @@
 import React, { useEffect, useState } from "react";
 
 export default function Quiz({ user, onXPUpdate }) {
-  const [questions, setQuestions] = useState([]);
-  const [answers, setAnswers] = useState({});
-  const [score, setScore] = useState(null);
+  const [quiz, setQuiz] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [showResult, setShowResult] = useState(false);
+  const [score, setScore] = useState(0);
 
-  // Fetch quiz questions from backend
   useEffect(() => {
     fetch("http://localhost:4000/api/quiz")
-      .then((res) => res.json())
-      .then((data) => setQuestions(data))
-      .catch((err) => console.error("Quiz fetch error:", err));
+      .then(res => res.json())
+      .then(data => setQuiz(data))
+      .catch(err => console.error("Error fetching quiz:", err));
   }, []);
 
-  const handleAnswerChange = (qId, optionIndex) => {
-    setAnswers({ ...answers, [qId]: optionIndex });
+  const handleOptionSelect = (index) => {
+    setSelectedOption(index);
   };
 
   const handleSubmit = () => {
-    let correctCount = 0;
-    questions.forEach((q) => {
-      if (answers[q.id] === q.answer) correctCount++;
-    });
-    setScore(correctCount);
+    const correctAnswer = quiz[currentIndex].answer;
+    if (selectedOption === correctAnswer) setScore(score + 1);
 
-    // Calculate XP (5 XP per correct answer)
-    const gainedXP = correctCount * 5;
+    setShowResult(true);
 
-    // Send XP to backend
+    // Add XP to backend
     fetch("http://localhost:4000/api/updateXP", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: user.name, xp: gainedXP }),
+      body: JSON.stringify({ name: user.name, xp: 5 }) // 5 XP per question
     })
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("XP updated:", data);
-        if (onXPUpdate) onXPUpdate(); // optional callback to refresh leaderboard
-      })
-      .catch((err) => console.error("XP update error:", err));
+      .then(res => res.json())
+      .then(() => onXPUpdate(5))
+      .catch(err => console.error(err));
   };
 
-  return (
-    <div className="p-4 border rounded bg-white shadow mb-6">
-      <h2 className="text-xl font-bold mb-2">Quiz 🎮</h2>
+  const handleNext = () => {
+    setSelectedOption(null);
+    setShowResult(false);
+    setCurrentIndex(currentIndex + 1);
+  };
 
-      {questions.length === 0 ? (
-        <p>Loading quiz…</p>
+  if (!quiz.length) return <p>Loading quiz…</p>;
+
+  if (currentIndex >= quiz.length) {
+    return (
+      <div className="card">
+        <h2>Quiz Completed!</h2>
+        <p>Your score: {score} / {quiz.length}</p>
+      </div>
+    );
+  }
+
+  const currentQuestion = quiz[currentIndex];
+
+  return (
+    <div className="card">
+      <h2 className="mb-2">Question {currentIndex + 1}:</h2>
+      <p className="mb-4">{currentQuestion.question}</p>
+      <div className="quiz-options mb-4">
+        {currentQuestion.options.map((opt, idx) => (
+          <label key={idx} className={`block p-2 mb-2 border rounded cursor-pointer ${selectedOption === idx ? "bg-green-200" : ""}`}>
+            <input
+              type="radio"
+              name="option"
+              value={idx}
+              checked={selectedOption === idx}
+              onChange={() => handleOptionSelect(idx)}
+              className="mr-2"
+            />
+            {opt}
+          </label>
+        ))}
+      </div>
+
+      {!showResult ? (
+        <button className="bg-green p-2 rounded" onClick={handleSubmit} disabled={selectedOption === null}>
+          Submit
+        </button>
       ) : (
         <div>
-          {questions.map((q) => (
-            <div key={q.id} className="mb-4">
-              <p className="font-semibold">{q.question}</p>
-              {q.options.map((opt, idx) => (
-                <label key={idx} className="block">
-                  <input
-                    type="radio"
-                    name={`q-${q.id}`}
-                    checked={answers[q.id] === idx}
-                    onChange={() => handleAnswerChange(q.id, idx)}
-                  />{" "}
-                  {opt}
-                </label>
-              ))}
-            </div>
-          ))}
-
-          <button
-            className="mt-2 px-4 py-2 bg-green-500 text-white rounded"
-            onClick={handleSubmit}
-          >
-            Submit Quiz
-          </button>
-
-          {score !== null && (
-            <p className="mt-2 font-semibold">
-              You got {score} / {questions.length} correct! 🎉
-            </p>
+          {selectedOption === currentQuestion.answer ? (
+            <p className="text-green-700 font-bold">Correct! +5 XP</p>
+          ) : (
+            <p className="text-red-700 font-bold">Wrong! Correct answer: {currentQuestion.options[currentQuestion.answer]}</p>
           )}
+          <button className="bg-blue p-2 rounded mt-2" onClick={handleNext}>
+            Next
+          </button>
         </div>
       )}
     </div>
   );
 }
-
